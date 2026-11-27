@@ -93,22 +93,23 @@ async function ask(){
  status.innerText="● CONNECTION ERROR";
  }
 }
-
 function speakReply(){
  if(!("speechSynthesis" in window)){
- alert("Voice not supported");
- return;
+  alert("Voice not supported");
+  return;
  }
+
  speechSynthesis.cancel();
- const msg=new SpeechSynthesisUtterance(
- lastReply.replace(/MAXXY/gi, "मैक्सी")
-);
-msg.lang="hi-IN";
-msg.rate=0.9;
-msg.pitch=1.05;
- msg.lang="hi-IN";
+
+ let text = lastReply.replace(/MAXXY/gi, "मैक्सी");
+
+ const msg = new SpeechSynthesisUtterance(text);
+ msg.lang = "hi-IN";
+ msg.rate = 0.85;
+ msg.pitch = 1;
+
  speechSynthesis.speak(msg);
-}
+} 
 
 function voiceInput(){
  const SpeechRecognition=window.SpeechRecognition ||
