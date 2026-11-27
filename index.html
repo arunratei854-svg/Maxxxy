@@ -100,7 +100,12 @@ function speakReply(){
  return;
  }
  speechSynthesis.cancel();
- const msg=new SpeechSynthesisUtterance(lastReply);
+ const msg=new SpeechSynthesisUtterance(
+ lastReply.replace(/MAXXY/gi, "मैक्सी")
+);
+msg.lang="hi-IN";
+msg.rate=0.9;
+msg.pitch=1.05;
  msg.lang="hi-IN";
  speechSynthesis.speak(msg);
 }
