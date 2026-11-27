@@ -3,37 +3,39 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MAXXY AI</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;background:#020916;color:#65eaff;
+ margin:0;background:#020814;color:#61eaff;
  font-family:Arial,sans-serif;text-align:center;
- display:flex;align-items:center;justify-content:center;
- padding:20px;
+ min-height:100vh;display:flex;justify-content:center;
+ align-items:center;padding:20px
 }
 main{width:100%;max-width:480px}
-h1{letter-spacing:7px;text-shadow:0 0 20px #00cfff}
+h1{letter-spacing:8px;text-shadow:0 0 20px #00cfff}
 .circle{
- width:210px;height:210px;border-radius:50%;
- margin:35px auto;border:3px solid #00cfff;
- box-shadow:0 0 25px #00cfff,inset 0 0 25px #007bff;
+ width:190px;height:190px;border:3px solid #00cfff;
+ border-radius:50%;margin:30px auto;
  display:grid;place-items:center;
- animation:glow 2s infinite alternate;
+ box-shadow:0 0 30px #00cfff,inset 0 0 30px #007bff;
+ animation:glow 2s infinite alternate
 }
 .circle span{font-size:65px}
-@keyframes glow{to{box-shadow:0 0 45px #00cfff,inset 0 0 40px #007bff}}
-p{color:#b7eaff}
-button{
- background:#00bfff;color:#001020;border:0;border-radius:25px;
- padding:14px 23px;font-size:16px;font-weight:bold;margin:8px;
-}
-#answer{min-height:50px;margin:20px 0;color:white}
+@keyframes glow{to{box-shadow:0 0 55px #00cfff,inset 0 0 45px #007bff}}
 input{
- width:90%;padding:14px;border-radius:20px;
- border:1px solid #00cfff;background:#07182b;color:white;
+ width:100%;padding:15px;border-radius:25px;
+ background:#071a30;border:1px solid #00cfff;
+ color:white;font-size:16px
 }
+button{
+ background:#00cfff;color:#00101d;border:0;
+ padding:13px 23px;border-radius:25px;
+ margin:10px;font-weight:bold;font-size:15px
+}
+#answer{color:white;line-height:1.6;min-height:55px}
+#status{color:#65ffb4}
 </style>
 </head>
 <body>
@@ -41,28 +43,85 @@ input{
 <h1>MAXXY AI</h1>
 <p>YOUR PERSONAL AI ASSISTANT</p>
 <div class="circle"><span>◉</span></div>
-<p id="status">SYSTEM ONLINE</p>
-<div>
+<p id="status">● SYSTEM ONLINE</p>
+
 <input id="question" placeholder="Ask MAXXY anything...">
-<button onclick="ask()">ASK</button>
-</div>
-<div id="answer"></div>
-<button onclick="speak()">VOICE TEST</button>
+
+<br>
+<button onclick="ask()">ASK MAXXY</button>
+<button onclick="voiceInput()">🎤 SPEAK</button>
+<button onclick="speakReply()">🔊 SPEAKER</button>
+
+<div id="answer">Hello! I am MAXXY AI. How can I help you?</div>
 </main>
+
 <script>
-function ask(){
- let q=document.getElementById("question").value;
- if(!q.trim())return;
- document.getElementById("answer").innerText=
- "Hello! I am MAXXY AI. You asked: "+q;
-}
-function speak(){
- if(!("speechSynthesis" in window)){
- alert("Voice not supported");return;
+const API_URL="https://maxxxy.arunratei854.workers.dev";
+
+let lastReply="Hello! I am MAXXY AI.";
+
+async function ask(){
+ const input=document.getElementById("question");
+ const answer=document.getElementById("answer");
+ const status=document.getElementById("status");
+ const question=input.value.trim();
+
+ if(!question){
+ answer.innerText="Please type your question!";
+ return;
  }
- let msg=new SpeechSynthesisUtterance("Hello! I am Maxxy AI. How can I help you?");
- msg.lang="en-IN";
+
+ answer.innerText="MAXXY is thinking...";
+ status.innerText="● CONNECTING TO CLOUD";
+
+ try{
+ const response=await fetch(API_URL,{
+ method:"POST",
+ headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({question:question})
+ });
+
+ if(!response.ok) throw new Error("Server error");
+
+ const data=await response.json();
+ lastReply=data.reply || "No reply received.";
+ answer.innerText=lastReply;
+ status.innerText="● CLOUD CONNECTED";
+
+ }catch(error){
+ answer.innerText="Connection problem! Please try again.";
+ status.innerText="● CONNECTION ERROR";
+ }
+}
+
+function speakReply(){
+ if(!("speechSynthesis" in window)){
+ alert("Voice not supported");
+ return;
+ }
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(lastReply);
+ msg.lang="hi-IN";
  speechSynthesis.speak(msg);
+}
+
+function voiceInput(){
+ const SpeechRecognition=window.SpeechRecognition ||
+ window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+ alert("Voice input is not supported in this browser.");
+ return;
+ }
+
+ const recognition=new SpeechRecognition();
+ recognition.lang="hi-IN";
+ recognition.onresult=function(event){
+ document.getElementById("question").value=
+ event.results[0][0].transcript;
+ ask();
+ };
+ recognition.start();
 }
 </script>
 </body>
