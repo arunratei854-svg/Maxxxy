@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAXXY AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#020916;color:#65eaff;
+ font-family:Arial,sans-serif;text-align:center;
+ display:flex;align-items:center;justify-content:center;
+ padding:20px;
+}
+main{width:100%;max-width:480px}
+h1{letter-spacing:7px;text-shadow:0 0 20px #00cfff}
+.circle{
+ width:210px;height:210px;border-radius:50%;
+ margin:35px auto;border:3px solid #00cfff;
+ box-shadow:0 0 25px #00cfff,inset 0 0 25px #007bff;
+ display:grid;place-items:center;
+ animation:glow 2s infinite alternate;
+}
+.circle span{font-size:65px}
+@keyframes glow{to{box-shadow:0 0 45px #00cfff,inset 0 0 40px #007bff}}
+p{color:#b7eaff}
+button{
+ background:#00bfff;color:#001020;border:0;border-radius:25px;
+ padding:14px 23px;font-size:16px;font-weight:bold;margin:8px;
+}
+#answer{min-height:50px;margin:20px 0;color:white}
+input{
+ width:90%;padding:14px;border-radius:20px;
+ border:1px solid #00cfff;background:#07182b;color:white;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>MAXXY AI</h1>
+<p>YOUR PERSONAL AI ASSISTANT</p>
+<div class="circle"><span>◉</span></div>
+<p id="status">SYSTEM ONLINE</p>
+<div>
+<input id="question" placeholder="Ask MAXXY anything...">
+<button onclick="ask()">ASK</button>
+</div>
+<div id="answer"></div>
+<button onclick="speak()">VOICE TEST</button>
+</main>
+<script>
+function ask(){
+ let q=document.getElementById("question").value;
+ if(!q.trim())return;
+ document.getElementById("answer").innerText=
+ "Hello! I am MAXXY AI. You asked: "+q;
+}
+function speak(){
+ if(!("speechSynthesis" in window)){
+ alert("Voice not supported");return;
+ }
+ let msg=new SpeechSynthesisUtterance("Hello! I am Maxxy AI. How can I help you?");
+ msg.lang="en-IN";
+ speechSynthesis.speak(msg);
+}
+</script>
+</body>
+</html>
